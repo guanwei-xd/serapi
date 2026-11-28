@@ -376,13 +376,14 @@ async function saveCurrentSegment(confirm) {
     });
     const decision = decisionReply && decisionReply.ok ? decisionReply.result : null;
     if (!decision || !decision.ok || !decision.allowed) {
-      toast((decision && (decision.reason || toastError(decision.error))) || "写入被策略阻止");
+      toast((decision && (decision.reason || toastError(decision.error)))
+        || i18nText("workspace.toast.write_blocked", null, "写入被策略阻止"));
       return;
     }
     const write = await host.invokeEngineApi("writeSegment", [tokens, seg.key]);
     if (!write || !write.ok || !write.value || !write.value.ok) {
       const failure = write && (write.value && write.value.err || write.error);
-      toast("写回失败：" + toastError(failure));
+      toast(i18nText("workspace.toast.write_failed", { reason: toastError(failure) }, toastError(failure)));
       return;
     }
     if (confirm) {
@@ -404,7 +405,7 @@ async function saveCurrentSegment(confirm) {
       : `第 ${seg.no} 段 · 已保存`;
     toast(confirm ? "已确认当前段" : "已保存当前段");
   } catch (err) {
-    toast("写入失败：" + toastError(err));
+    toast(i18nText("workspace.toast.write_error", { reason: toastError(err) }, toastError(err)));
   }
 }
 
@@ -550,6 +551,14 @@ $$("[data-action]").forEach((el) => el.addEventListener("click", () => {
 }));
 $("#openDict").addEventListener("click", () => toast("打开完整词典浮层 · 原型入口"));
 $("#commandBtn").addEventListener("click", () => toast("命令面板 · 原型入口"));
+
+// Prefixes belong in the catalog too: concatenating a literal prefix with a
+// translated tail produced mixed-language output ("写回失败：This segment is read-only…").
+function i18nText(key, params, fallback) {
+  const i18n = window.serapiI18n;
+  const text = i18n && typeof i18n.t === "function" ? i18n.t(key, params) : "";
+  return text || fallback || "";
+}
 
 // Sidecar failures reach the toast as a code; show the localized text (electron.error.<code>).
 function toastError(input) {
@@ -759,13 +768,15 @@ async function initWelcome() {
       }
       const loaded = await host.loadEngine(raw);
       if (!loaded || !loaded.ok) {
-        error.textContent = "无法打开 memoQ： " + toastError(loaded && loaded.error);
+        const reason = toastError(loaded && loaded.error);
+        error.textContent = i18nText("workspace.toast.open_engine_failed", { reason }, reason);
         return;
       }
       el.hidden = true;
       toast("memoQ 登录页已打开；登录完成后按 Ctrl+Shift+W 返回工作区");
     } catch (err) {
-      error.textContent = "连接失败： " + String(err && err.message || err);
+      const reason = String(err && err.message || err);
+      error.textContent = i18nText("workspace.toast.connect_failed", { reason }, reason);
     } finally {
       btn.disabled = false;
       btn.textContent = "连接";

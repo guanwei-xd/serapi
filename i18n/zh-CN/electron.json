@@ -9,6 +9,13 @@
       "title": "设置",
       "language": "界面语言",
       "theme": "界面主题"
+    },
+    "toast": {
+      "write_blocked": "写入被策略阻止",
+      "write_failed": "写回失败：{reason}",
+      "write_error": "写入失败：{reason}",
+      "open_engine_failed": "无法打开 memoQ：{reason}",
+      "connect_failed": "连接失败：{reason}"
     }
   },
   "errors": {

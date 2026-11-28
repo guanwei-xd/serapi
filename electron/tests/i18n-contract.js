@@ -13,6 +13,22 @@ assert.equal(payload.locale, 'en');
 assert.equal(translate(payload, 'workspace.welcome.title'), 'Welcome to Serapi');
 assert.equal(translate(payload, 'connection.connected', { host: 'demo' }), 'Connected to demo');
 assert.equal(translate(payload, 'missing.key'), '', 'missing key must not leak the key name');
+
+// Toast prefixes live in the catalog. A literal prefix concatenated with a
+// translated tail leaks mixed-language output ("写回失败：This segment is read-only…").
+assert.equal(translate(payload, 'workspace.toast.write_failed', { reason: 'Read-only' }),
+  'Write-back failed: Read-only');
+assert.equal(translate(payload, 'workspace.toast.write_blocked'), 'Writing is blocked by policy');
+const zhPayload = buildPayload('electron', 'zh-CN', repoCatalogs);
+assert.equal(translate(zhPayload, 'workspace.toast.write_failed', { reason: '只读' }), '写回失败：只读');
+const workspaceJs = fs.readFileSync(path.join(root, 'workspace', 'app.js'), 'utf8');
+assert.doesNotMatch(workspaceJs, /"[^"\n]*[：:]\s*"\s*\+/,
+  'no literal prefix may be concatenated with translated text in the workspace');
+for (const key of ['write_blocked', 'write_failed', 'write_error', 'open_engine_failed', 'connect_failed']) {
+  assert.ok(translate(payload, `workspace.toast.${key}`, { reason: 'x' }).includes('x')
+    || translate(payload, `workspace.toast.${key}`) !== '',
+    `catalog has workspace.toast.${key}`);
+}
 const edgeCases = [
   ['Connected to {host}', { host: 'h1' }, 'Connected to h1'],
   ['Connected to {host}', {}, 'Connected to '],

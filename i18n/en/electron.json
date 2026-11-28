@@ -9,6 +9,13 @@
       "title": "Settings",
       "language": "Interface language",
       "theme": "Interface theme"
+    },
+    "toast": {
+      "write_blocked": "Writing is blocked by policy",
+      "write_failed": "Write-back failed: {reason}",
+      "write_error": "Write failed: {reason}",
+      "open_engine_failed": "Cannot open memoQ: {reason}",
+      "connect_failed": "Connection failed: {reason}"
     }
   },
   "errors": {
