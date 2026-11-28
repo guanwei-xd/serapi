@@ -125,7 +125,9 @@ class LoaderTest(unittest.TestCase):
         self.assertEqual(value, "Connecting to …")
         self.assertNotIn("{", value, "a missing parameter must not show {host} to the user")
         self.assertNotIn("status.connecting", value)
-        self.assertTrue(any("host" in line for line in logs.output))
+        joined = "\n".join(logs.output)
+        self.assertIn("host", joined, "the dropped parameter must be named in the log")
+        self.assertIn("status.connecting", joined, "the log must name the key, so typos stay diagnosable")
 
     def test_js_bootstrap_contains_inject_catalog(self):
         bootstrap = i18n.js_bootstrap("inject")

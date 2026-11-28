@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { buildPayload, translate } = require('../i18n');
+const { buildPayload, translate, translateError } = require('../i18n');
 
 const root = path.join(__dirname, '..');
 const repoCatalogs = path.join(root, '..', 'i18n');
@@ -13,9 +13,18 @@ assert.equal(payload.locale, 'en');
 assert.equal(translate(payload, 'workspace.welcome.title'), 'Welcome to Serapi');
 assert.equal(translate(payload, 'connection.connected', { host: 'demo' }), 'Connected to demo');
 assert.equal(translate(payload, 'missing.key'), '', 'missing key must not leak the key name');
-const withoutHost = translate(payload, 'connection.connected');
+const reported = [];
+const withoutHost = translate(payload, 'connection.connected', undefined, (name) => reported.push(name));
 assert.ok(!withoutHost.includes('{'), 'missing parameters must not leak a placeholder');
 assert.ok(withoutHost.startsWith('Connected to'), 'text still renders around the missing value');
+assert.deepEqual(reported, ['host'], 'a dropped parameter is reported, so typos stay diagnosable');
+
+const generic = translateError(payload, {});
+assert.ok(generic.includes('unknown'), 'generic text always has a code value');
+assert.ok(!generic.includes('{'), 'generic text never leaks a placeholder');
+const coded = translateError(payload, { error: { code: 'auth.expired' } });
+assert.ok(coded.length > 0, 'known codes still resolve');
+assert.ok(!coded.includes('{') && !coded.includes('error.auth.expired'), 'known code renders text, not the key');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'serapi-i18n-'));
 try {

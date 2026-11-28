@@ -21,11 +21,13 @@
     return catalog[key];
   }
 
-  function format(text, params) {
+  function format(text, params, onMissing) {
     // Unresolved placeholders are dropped, never shown as "{host}".
     var values = params && typeof params === 'object' ? params : {};
     return String(text).replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, function (match, name) {
-      return Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : '';
+      if (Object.prototype.hasOwnProperty.call(values, name)) return String(values[name]);
+      if (typeof onMissing === 'function') onMissing(name);
+      return '';
     });
   }
 
@@ -38,6 +40,8 @@
       warnOnce(name, 'missing');
       return '';
     }
-    return format(text, params);
+    return format(text, params, function (missing) {
+      warnOnce(name + ':' + missing, 'parameter');
+    });
   };
 })();

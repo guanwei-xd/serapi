@@ -67,23 +67,30 @@ function lookup(messages, locale, key) {
   return catalog && Object.prototype.hasOwnProperty.call(catalog, key) ? catalog[key] : null;
 }
 
-function formatText(text, params) {
+function formatText(text, params, onMissing) {
   // An unresolved placeholder must never reach the user: drop it instead of
   // printing "{host}". Missing parameters are the catalog's bug, not the user's.
   const values = params && typeof params === 'object' ? params : {};
-  return String(text).replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (match, name) => (
-    Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : ''
-  ));
+  return String(text).replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (match, name) => {
+    if (Object.prototype.hasOwnProperty.call(values, name)) return String(values[name]);
+    if (typeof onMissing === 'function') onMissing(name);
+    return '';
+  });
 }
 
-function translate(payload, key, params) {
+function missingReporter(key) {
+  return (name) => console.warn(`i18n: "${key}" is missing parameter "${name}"; placeholder dropped`);
+}
+
+function translate(payload, key, params, onMissing) {
   const name = String(key || '');
   if (!name || !payload) return '';
+  const report = onMissing || missingReporter(name);
   const chain = [payload.locale, payload.fallback, payload.source];
   for (const loc of chain) {
     if (!loc) continue;
     const text = lookup(payload.messages || {}, loc, name);
-    if (text !== null) return formatText(text, params);
+    if (text !== null) return formatText(text, params, report);
   }
   return '';
 }
