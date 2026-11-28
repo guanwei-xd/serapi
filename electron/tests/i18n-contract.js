@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { buildPayload, translate, translateError } = require('../i18n');
+const { buildPayload, translate, translateError, formatText } = require('../i18n');
 
 const root = path.join(__dirname, '..');
 const repoCatalogs = path.join(root, '..', 'i18n');
@@ -13,6 +13,19 @@ assert.equal(payload.locale, 'en');
 assert.equal(translate(payload, 'workspace.welcome.title'), 'Welcome to Serapi');
 assert.equal(translate(payload, 'connection.connected', { host: 'demo' }), 'Connected to demo');
 assert.equal(translate(payload, 'missing.key'), '', 'missing key must not leak the key name');
+const edgeCases = [
+  ['Connected to {host}', { host: 'h1' }, 'Connected to h1'],
+  ['Connected to {host}', {}, 'Connected to '],
+  ['Connected to {hsot}', { host: 'h1' }, 'Connected to '],
+  ['A {x} B', {}, 'A  B'],
+  ['{n}+{n}={n}', { n: '2' }, '2+2=2'],
+  ['a {not a name} b', {}, 'a {not a name} b'],
+  ['row {0}', {}, 'row {0}'],
+];
+for (const [template, params, expected] of edgeCases) {
+  assert.equal(formatText(template, params), expected, `${template} with ${JSON.stringify(params)}`);
+}
+
 const reported = [];
 const withoutHost = translate(payload, 'connection.connected', undefined, (name) => reported.push(name));
 assert.ok(!withoutHost.includes('{'), 'missing parameters must not leak a placeholder');

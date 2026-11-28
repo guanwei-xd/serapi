@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import string
 import sys
 import threading
@@ -205,50 +206,29 @@ def _lookup(catalog: dict, key: str):
     return None
 
 
-_PLACEHOLDER = string.Formatter()
-
-
-class _SafeParams(dict):
-    """Missing placeholder → empty string.
-
-    A catalog typo or a sidecar reply without params must not put `{host}` in
-    front of the user.
-    """
-
-    def __missing__(self, key):
-        return ""
-
-
-def _missing_placeholders(template: str, values: dict) -> list:
-    """Names used by the template but absent from values.
-
-    Reported per key so a typo stays diagnosable in the log even though the
-    placeholder itself is dropped from the output.
-    """
-    names = []
-    try:
-        for _, field_name, _, _ in _PLACEHOLDER.parse(template):
-            if not field_name:
-                continue
-            name = field_name.split(".")[0].split("[")[0]
-            if name and name not in values and name not in names:
-                names.append(name)
-    except ValueError:
-        return []
-    return names
+# Only `{name}`-shaped placeholders are substituted, exactly like the three JS
+# copies. Anything else (a `{0}` or a brace that is prose) stays literal, so a
+# catalog line containing braces still renders as written.
+_PLACEHOLDER = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
 def _format(template: str, key: str, params: dict) -> str:
     values = params or {}
-    missing = _missing_placeholders(template, values)
+    missing = []
+
+    def replace(match):
+        name = match.group(1)
+        if name in values:
+            return str(values[name])
+        if name not in missing:
+            missing.append(name)
+        return ""
+
+    out = _PLACEHOLDER.sub(replace, template)
     if missing:
         LOG.warning("i18n: %r is missing parameter(s) %s; placeholder dropped",
                     key, ", ".join(missing))
-    try:
-        return template.format_map(_SafeParams(values))
-    except (IndexError, ValueError, AttributeError) as exc:
-        LOG.warning("i18n: cannot format %r: %s", key, exc)
-        return template
+    return out
 
 
 def _discover_namespaces(root: Path, locales) -> list:

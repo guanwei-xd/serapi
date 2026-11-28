@@ -119,6 +119,29 @@ class LoaderTest(unittest.TestCase):
         self.assertEqual(active, "zh-CN")
         self.assertEqual(i18n.tr("row.confirm"), "确认")
 
+    def test_placeholder_edge_cases_match_js_contract(self):
+        cases = [
+            ("Connected to {host}", {"host": "h1"}, "Connected to h1"),
+            ("Connected to {host}", {}, "Connected to "),
+            ("Connected to {hsot}", {"host": "h1"}, "Connected to "),
+            ("A {x} B", {}, "A  B"),
+            ("{n}+{n}={n}", {"n": "2"}, "2+2=2"),
+            ("a {not a name} b", {}, "a {not a name} b"),
+            ("row {0}", {}, "row {0}"),
+        ]
+        for template, params, expected in cases:
+            self.assertEqual(
+                i18n._format(template, "edge.case", params), expected,
+                f"{template!r} with {params!r}",
+            )
+
+        # A typo is dropped AND named in the log; prose braces are not parameters.
+        with self.assertLogs("app.i18n", level="WARNING") as logs:
+            i18n._format("Connected to {hsot}", "edge.typo", {"host": "h1"})
+        joined = "\n".join(logs.output)
+        self.assertIn("hsot", joined)
+        self.assertIn("edge.typo", joined)
+
     def test_missing_parameter_drops_placeholder(self):
         with self.assertLogs("app.i18n", level="WARNING") as logs:
             value = i18n.tr("status.connecting", other="x")
