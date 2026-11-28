@@ -12,7 +12,7 @@
 
 ### 守卫
 
-- `tests/run_all.py --full` 75/75；`npm test` 4/4（宿主、平台路径、sidecar、打包契约）。
+- `tests/run_all.py --full` 76/76；`npm test` 6/6（宿主、sidecar 错误码、i18n、平台路径、sidecar、打包契约）；`scripts/check_i18n.py` 0 errors。
 - 打包版 sidecar ping/version 通过（Python 3.14.10）；合成 Engine fixture 的 `bridge-ready` 与 `ENGINE_SMOKE: ready` 通过。
 - 新增 M1–M7 macOS 冒烟步骤；真实 memoQ 登录、写回、单实例/托盘交互仍列在 [SMOKE_RESULTS.md](SMOKE_RESULTS.md) 待验证。
 

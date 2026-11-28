@@ -4,7 +4,7 @@
 
 - 环境：Apple silicon 本机；Electron 30.5.1、Node 24、Python 3.14.10。全部使用合成 fixture，未访问真实 memoQ 服务器，未记录 URL/账号/项目/正文。
 - 产物：`Serapi-0.1.0-arm64-mac.dmg` 与 `Serapi-0.1.0-arm64-mac.zip`（未签名，非 universal）。
-- 离线守卫：`tests/run_all.py --full` 75/75；`npm test` 4/4（host / platform paths / sidecar / packaging）。
+- 离线守卫：`tests/run_all.py --full` 76/76；`npm test` 6/6（host / error codes / i18n / platform paths / sidecar / packaging）。
 
 | 项 | 结果 |
 |---|---|

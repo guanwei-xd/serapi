@@ -180,7 +180,7 @@ Electron main
 - sidecar 按平台命名：Windows `serapi-sidecar.exe`，macOS 无扩展名 Mach-O；`build-sidecar.cjs` 用 `python -m PyInstaller` 和 `path.delimiter`，不再写死 Windows `Scripts\pyinstaller.exe`。
 - 源码开发自动识别 `.venv314/bin/python3`；本机用 Python 3.14.10 构建并冒烟通过（sidecar ping/version、工作区渲染、合成 fixture `bridge-ready`）。
 - `start-serapi.command` 为 Finder 启动器；`npm start` 在 macOS 不需要 `--no-sandbox` 或单实例降级开关。
-- 守卫：`tests/run_all.py --full` 75/75、`npm test` 4/4、新增 M1–M7 冒烟步骤与 `SMOKE_RESULTS.md`。
+- 守卫：`tests/run_all.py --full` 76/76、`npm test` 6/6、`check_i18n.py` 0 errors、新增 M1–M7 冒烟步骤与 `SMOKE_RESULTS.md`。
 - **待真机验证**：未签名 dmg/zip 的 Gatekeeper 首次打开、单实例/托盘交互、真实 memoQ 登录与写回；签名/公证尚未做。
 
 **宿主壳能力（2026-11-28）**
