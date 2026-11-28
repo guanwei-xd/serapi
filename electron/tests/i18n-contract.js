@@ -13,6 +13,9 @@ assert.equal(payload.locale, 'en');
 assert.equal(translate(payload, 'workspace.welcome.title'), 'Welcome to Serapi');
 assert.equal(translate(payload, 'connection.connected', { host: 'demo' }), 'Connected to demo');
 assert.equal(translate(payload, 'missing.key'), '', 'missing key must not leak the key name');
+const withoutHost = translate(payload, 'connection.connected');
+assert.ok(!withoutHost.includes('{'), 'missing parameters must not leak a placeholder');
+assert.ok(withoutHost.startsWith('Connected to'), 'text still renders around the missing value');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'serapi-i18n-'));
 try {

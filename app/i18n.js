@@ -22,9 +22,10 @@
   }
 
   function format(text, params) {
-    if (!params) return String(text);
+    // Unresolved placeholders are dropped, never shown as "{host}".
+    var values = params && typeof params === 'object' ? params : {};
     return String(text).replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, function (match, name) {
-      return Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match;
+      return Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : '';
     });
   }
 

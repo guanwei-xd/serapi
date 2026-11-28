@@ -7,9 +7,11 @@ function lookup(messages, locale, key) {
 }
 
 function formatText(text, params) {
-  if (!params) return String(text);
+  // An unresolved placeholder must never reach the user: drop it instead of
+  // printing "{host}". Missing parameters are the catalog's bug, not the user's.
+  const values = params && typeof params === 'object' ? params : {};
   return String(text).replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (match, name) => (
-    Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match
+    Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : ''
   ));
 }
 

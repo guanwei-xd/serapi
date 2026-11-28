@@ -119,11 +119,13 @@ class LoaderTest(unittest.TestCase):
         self.assertEqual(active, "zh-CN")
         self.assertEqual(i18n.tr("row.confirm"), "确认")
 
-    def test_format_error_keeps_text_without_key(self):
-        with self.assertLogs("app.i18n", level="WARNING"):
+    def test_missing_parameter_drops_placeholder(self):
+        with self.assertLogs("app.i18n", level="WARNING") as logs:
             value = i18n.tr("status.connecting", other="x")
-        self.assertEqual(value, "Connecting to {host}…")
+        self.assertEqual(value, "Connecting to …")
+        self.assertNotIn("{", value, "a missing parameter must not show {host} to the user")
         self.assertNotIn("status.connecting", value)
+        self.assertTrue(any("host" in line for line in logs.output))
 
     def test_js_bootstrap_contains_inject_catalog(self):
         bootstrap = i18n.js_bootstrap("inject")

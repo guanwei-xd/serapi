@@ -205,12 +205,22 @@ def _lookup(catalog: dict, key: str):
     return None
 
 
+class _SafeParams(dict):
+    """Missing placeholder → empty string.
+
+    A catalog typo or a sidecar reply without params must not put `{host}` in
+    front of the user. The key name is logged instead.
+    """
+
+    def __missing__(self, key):
+        LOG.warning("i18n: missing parameter %r", key)
+        return ""
+
+
 def _format(template: str, key: str, params: dict) -> str:
-    if not params:
-        return template
     try:
-        return template.format(**params)
-    except (KeyError, IndexError, ValueError, AttributeError) as exc:
+        return template.format_map(_SafeParams(params or {}))
+    except (IndexError, ValueError, AttributeError) as exc:
         LOG.warning("i18n: cannot format %r: %s", key, exc)
         return template
 
