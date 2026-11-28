@@ -243,6 +243,41 @@ class CatalogCheckTest(unittest.TestCase):
         self.assertTrue(any("electron" in e and "missing key in en" in e
                             for e in report.errors), report.errors)
 
+    def test_unbalanced_braces_fail(self):
+        build(self.tmp, en_app={"status": {
+            "connecting": "Connecting to {host…",
+            "row_count": "{count} rows",
+        }, "sidecar": EN_APP["sidecar"]})
+        report = check_i18n.check(self.tmp)
+        self.assertTrue(any("unbalanced braces" in e for e in report.errors), report.errors)
+
+    def test_unsupported_field_fails(self):
+        build(self.tmp, en_app={"status": {
+            "connecting": "Connecting to {host!r}…",
+            "row_count": "{count} rows",
+        }, "sidecar": EN_APP["sidecar"]})
+        report = check_i18n.check(self.tmp)
+        self.assertTrue(any("unsupported field" in e for e in report.errors), report.errors)
+
+    def test_prose_braces_are_allowed(self):
+        build(self.tmp, en_app={"status": {
+            "connecting": "Connecting to {host}…",
+            "row_count": "rows {0}",
+        }, "sidecar": EN_APP["sidecar"]}, zh_app={"status": {
+            "connecting": "正在连接 {host}…",
+            "row_count": "行 {0}",
+        }, "sidecar": ZH_APP["sidecar"]})
+        report = check_i18n.check(self.tmp)
+        self.assertEqual(report.errors, [], report.errors)
+
+    def test_placeholder_parity_with_runtime(self):
+        self.assertEqual(i18n.placeholders("{host!r}"), set())
+        self.assertEqual(i18n.placeholders("row {0}"), set())
+        self.assertEqual(i18n.placeholders("a {not a name} b"), set())
+        self.assertEqual(i18n.placeholders("Connected to {host}"), {"host"})
+        self.assertEqual(i18n._format("row {0}", "probe", {}), "row {0}")
+        self.assertEqual(i18n._format("{host!r}", "probe", {}), "{host!r}")
+
     def test_placeholder_mismatch_fails(self):
         build(self.tmp, en_app={"status": {
             "connecting": "Connecting to {server}…",

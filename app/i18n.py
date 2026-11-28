@@ -12,7 +12,6 @@ import json
 import logging
 import os
 import re
-import string
 import sys
 import threading
 from pathlib import Path
@@ -76,13 +75,34 @@ def _flatten_into(node, prefix, flat):
         _flatten_into(child, path, flat)
 
 
+# Anything that looks like a format field but is not a plain `{name}`: a Python
+# conversion (`{host!r}`), a spec (`{n:>3}`), or an attribute/index path
+# (`{a.b}`). The runtime leaves those literal, so a catalog containing one would
+# print the braces to the user.
+_FIELD_LIKE = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*[!:.][^}]*)\}")
+
+
 def placeholders(template: str) -> set:
-    """返回 {name} 占位符集合；模板语法错误时抛 ValueError。"""
-    fields = set()
-    for _, field_name, _, _ in string.Formatter().parse(template):
-        if field_name:
-            fields.add(field_name)
-    return fields
+    """`{name}` placeholders used by the template.
+
+    Same regex as `_format`, so the checker and the runtime agree on what a
+    placeholder is. Prose braces (`{not a name}`, `{0}`) are not placeholders.
+    """
+    return {name for name in _PLACEHOLDER.findall(template)}
+
+
+def template_problems(template: str) -> list:
+    """Reasons a catalog string would not render as written.
+
+    Kept separate from `placeholders()` because these are mistakes, not fields:
+    an unbalanced brace, or a Python-style field that the runtime will not fill.
+    """
+    problems = []
+    rest = _PLACEHOLDER.sub("", template)
+    if rest.count("{") != rest.count("}"):
+        problems.append(f"unbalanced braces in {template!r}")
+    problems.extend(f"unsupported field {match!r}" for match in _FIELD_LIKE.findall(template))
+    return problems
 
 
 def configure(locale=None, root=None) -> str:

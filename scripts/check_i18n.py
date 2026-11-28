@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from app.i18n import placeholders, read_catalog  # noqa: E402
+from app.i18n import placeholders, read_catalog, template_problems  # noqa: E402
 
 
 class Report:
@@ -170,17 +170,20 @@ def check(root=ROOT / "i18n"):
                     continue
                 if not value.strip():
                     report.error(f"{ns}: {key} in {loc} is empty")
-                try:
-                    fields = placeholders(value)
-                except ValueError as exc:
-                    report.error(f"{ns}: {key} in {loc} has invalid template: {exc}")
+                problems = template_problems(value)
+                for problem in problems:
+                    report.error(f"{ns}: {key} in {loc}: {problem}")
+                if problems:
                     continue
+                fields = placeholders(value)
                 source_value = source_leaves.get(key)
                 if isinstance(source_value, str):
-                    try:
-                        source_fields = placeholders(source_value)
-                    except ValueError:
+                    source_problems = template_problems(source_value)
+                    for problem in source_problems:
+                        report.error(f"{ns}: {key} in {source}: {problem}")
+                    if source_problems:
                         continue
+                    source_fields = placeholders(source_value)
                     if fields != source_fields:
                         report.error(
                             f"{ns}: {key} in {loc} placeholders {sorted(fields)} "
