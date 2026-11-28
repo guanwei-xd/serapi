@@ -1,0 +1,21 @@
+{
+  "workspace": {
+    "welcome": {
+      "title": "Welcome to Serapi",
+      "subtitle": "Connect memoQ to start translating",
+      "open_engine": "Open engine page"
+    },
+    "settings": {
+      "title": "Settings",
+      "language": "Interface language",
+      "theme": "Interface theme"
+    }
+  },
+  "errors": {
+    "engine_load_failed": "Engine page failed to load: {reason}"
+  },
+  "connection": {
+    "connected": "Connected to {host}",
+    "sidecar_offline": "Python service is offline"
+  }
+}

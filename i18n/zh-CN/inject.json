@@ -1,0 +1,19 @@
+{
+  "row": {
+    "confirm": "确认",
+    "reject": "拒绝",
+    "confirm_all": "全部确认（{count} 行）"
+  },
+  "toolbar": {
+    "filter": "筛选",
+    "clear_filter": "清除筛选"
+  },
+  "toast": {
+    "saved": "已保存 {count} 行",
+    "failed": "操作失败：{reason}"
+  },
+  "panel": {
+    "term_hits": "术语命中",
+    "tm_hits": "翻译记忆"
+  }
+}

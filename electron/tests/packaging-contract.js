@@ -23,9 +23,12 @@ assert.ok(fs.existsSync(launcher), 'macOS launcher exists');
 assert.ok(fs.statSync(launcher).mode & 0o111, 'macOS launcher is executable');
 
 const files = build.files || [];
-for (const required of ['main.js', 'platform-paths.js', 'preload.js', 'engine-preload.js', 'workspace/**', 'engine/**', 'assets/**']) {
+for (const required of ['main.js', 'platform-paths.js', 'preload.js', 'i18n.js', 'engine-preload.js', 'workspace/**', 'engine/**', 'assets/**']) {
   assert.ok(files.includes(required), `packaged files must include ${required}`);
 }
+const i18nFiles = files.find((item) => item && typeof item === 'object' && item.to === 'i18n');
+assert.ok(i18nFiles, 'root i18n catalog is packed into asar');
+assert.match(String(i18nFiles.from), /i18n$/);
 const resources = build.extraResources || [];
 assert.ok(resources.some((resource) => resource.to === 'app'), 'packaged app data is copied');
 assert.ok(resources.some((resource) => resource.to === 'sidecar'), 'sidecar folder is packaged');

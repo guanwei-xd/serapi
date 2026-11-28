@@ -1,0 +1,8 @@
+{
+  "source": "zh-CN",
+  "fallback": "zh-CN",
+  "enabled": [
+    "zh-CN",
+    "en"
+  ]
+}

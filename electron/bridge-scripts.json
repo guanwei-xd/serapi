@@ -1,5 +1,6 @@
 {
   "scripts": [
+    "i18n.js",
     "api_client.js",
     "editor_state.js",
     "editor_detect.js",

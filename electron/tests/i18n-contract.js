@@ -1,0 +1,46 @@
+// i18n contract: catalogs are shared with Python, renderer gets data + t().
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { buildPayload, translate } = require('../i18n');
+
+const root = path.join(__dirname, '..');
+const repoCatalogs = path.join(root, '..', 'i18n');
+
+const payload = buildPayload('electron', 'en', repoCatalogs);
+assert.equal(payload.locale, 'en');
+assert.equal(translate(payload, 'workspace.welcome.title'), 'Welcome to Serapi');
+assert.equal(translate(payload, 'connection.connected', { host: 'demo' }), 'Connected to demo');
+assert.equal(translate(payload, 'missing.key'), '', 'missing key must not leak the key name');
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'serapi-i18n-'));
+try {
+  fs.mkdirSync(path.join(tmp, 'zh-CN'));
+  fs.mkdirSync(path.join(tmp, 'en'));
+  fs.writeFileSync(path.join(tmp, 'locales.json'), JSON.stringify({
+    source: 'zh-CN', fallback: 'zh-CN', enabled: ['zh-CN', 'en'],
+  }));
+  fs.writeFileSync(path.join(tmp, 'zh-CN', 'electron.json'), JSON.stringify({
+    status: { only_source: '原文 {n}' },
+  }));
+  fs.writeFileSync(path.join(tmp, 'en', 'electron.json'), JSON.stringify({
+    status: { other: 'other' },
+  }));
+  const fallback = buildPayload('electron', 'en', tmp);
+  assert.equal(translate(fallback, 'status.only_source', { n: 2 }), '原文 2',
+    'en must fall back to zh-CN source text');
+} finally {
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+const preload = fs.readFileSync(path.join(root, 'preload.js'), 'utf8');
+const main = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
+const inject = fs.readFileSync(path.join(root, 'bridge-inject.js'), 'utf8');
+assert.match(preload, /serapiI18n/, 'preload exposes renderer i18n');
+assert.match(preload, /i18n:catalog/, 'preload requests the catalog');
+assert.match(main, /getI18nPayload\('electron'\)|buildPayload\('electron'\)/,
+  'main serves the electron catalog');
+assert.match(inject, /__SERAPI_I18N/, 'injected pages receive a catalog');
+
+console.log('I18N_CONTRACT: PASS');

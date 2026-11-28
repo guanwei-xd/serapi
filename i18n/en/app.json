@@ -1,0 +1,41 @@
+{
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "settings": {
+    "theme": {
+      "title": "Appearance",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": {
+      "title": "Interface language",
+      "restart_hint": "Restart Serapi to apply the language change"
+    }
+  },
+  "status": {
+    "connecting": "Connecting to {host}…",
+    "connected": "Connected to {host}",
+    "row_count": "{count} rows"
+  },
+  "errors": {
+    "missing_server": "Enter the memoQ server address first",
+    "load_failed": "Failed to load: {reason}",
+    "sidecar_failed": "Service call failed: {reason}"
+  },
+  "sidecar": {
+    "status": {
+      "ready": "Python service is ready",
+      "offline": "Python service is offline"
+    },
+    "error": {
+      "not_started": "Python service has not started"
+    }
+  },
+  "update": {
+    "available": "Version {version} is available",
+    "later": "Later"
+  }
+}

@@ -8,6 +8,7 @@
 - 平台路径层：Windows 保持 `%LOCALAPPDATA%\Serapi`，macOS 使用 `~/Library/Application Support/Serapi`，Linux 使用 XDG 配置目录；单实例锁路径同步切换。
 - sidecar 按平台命名与构建：Windows `serapi-sidecar.exe`，macOS 无扩展名 Mach-O；PyInstaller 数据分隔符取 `path.delimiter`，源码开发自动识别 `.venv314/bin/python3`。
 - `start-serapi.command` + `Serapi.icns`，`npm start` 在 macOS 不再需要 Windows 的 `--no-sandbox` / 单实例降级开关。
+- 新增 i18n 骨架：三个 namespace（`app` / `inject` / `electron`，zh-CN 原文、en 译文，缺译文回退 zh-CN 原文）、`app/i18n.py`（不依赖 PyQt）、`app/i18n.js`（注入侧 `serapiT`）、`electron/i18n.js` + preload `serapiI18n`、`scripts/check_i18n.py` 与 `tests/test_i18n.py`；Electron asar 与 Qt `Serapi.spec` 清单均含 catalog，不改动现有界面文案。
 
 ### 守卫
 

@@ -1,0 +1,19 @@
+{
+  "row": {
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "confirm_all": "Confirm all ({count} rows)"
+  },
+  "toolbar": {
+    "filter": "Filter",
+    "clear_filter": "Clear filter"
+  },
+  "toast": {
+    "saved": "Saved {count} rows",
+    "failed": "Action failed: {reason}"
+  },
+  "panel": {
+    "term_hits": "Term hits",
+    "tm_hits": "Translation memory"
+  }
+}

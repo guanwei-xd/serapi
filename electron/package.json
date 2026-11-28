@@ -6,7 +6,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node tests/host-contract.js && node tests/platform-paths.test.js && node tests/sidecar-contract.js && node tests/packaging-contract.js",
+    "test": "node tests/host-contract.js && node tests/i18n-contract.js && node tests/platform-paths.test.js && node tests/sidecar-contract.js && node tests/packaging-contract.js",
     "capture": "electron .",
     "build:sidecar": "node scripts/build-sidecar.cjs",
     "dist:dir": "electron-builder --dir",
@@ -31,6 +31,7 @@
       "main.js",
       "platform-paths.js",
       "preload.js",
+      "i18n.js",
       "engine-preload.js",
       "bridge-inject.js",
       "bridge-scripts.json",
@@ -40,7 +41,14 @@
       "assets/**",
       "workspace/**",
       "engine/**",
-      "package.json"
+      "package.json",
+      {
+        "from": "../i18n",
+        "to": "i18n",
+        "filter": [
+          "**/*"
+        ]
+      }
     ],
     "extraResources": [
       {

@@ -49,6 +49,8 @@ datas = [
     ("app/terms_model.js", "app"),
     ("app/terms_api.js", "app"),
     ("app/page_rules.json", "app"),
+    ("app/i18n.js", "app"),
+    ("i18n", "i18n"),         # locales.json + <locale>/<namespace>.json
     ("assets", "assets"),       # 窗口 / 任务栏图标
 ]
 # qfluentwidgets 自带 QSS / 图片资源

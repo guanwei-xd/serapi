@@ -10,7 +10,13 @@ function readRequired(file) {
   }
 }
 
-function buildBundle(appDir) {
+function jsLiteral(value) {
+  return JSON.stringify(value)
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function buildBundle(appDir, i18nPayload) {
   const shim = readRequired(path.join(__dirname, 'qwebchannel-shim.js'));
   const pageRules = readRequired(path.join(appDir, 'page_rules.json'));
   const parts = [
@@ -18,6 +24,9 @@ function buildBundle(appDir) {
     shim,
     `window.__MD_PAGE_RULES = ${pageRules};`,
   ];
+  if (i18nPayload) {
+    parts.push(`window.__SERAPI_I18N = ${jsLiteral(i18nPayload)};`);
+  }
   manifest.scripts.forEach((name) => {
     const source = readRequired(path.join(appDir, name));
     parts.push(`/* ---- ${name} ---- */`);
@@ -29,4 +38,4 @@ function buildBundle(appDir) {
   return parts.join('\n');
 }
 
-module.exports = { buildBundle };
+module.exports = { buildBundle, jsLiteral };

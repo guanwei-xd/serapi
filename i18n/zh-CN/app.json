@@ -1,0 +1,41 @@
+{
+  "common": {
+    "ok": "确定",
+    "cancel": "取消",
+    "save": "保存"
+  },
+  "settings": {
+    "theme": {
+      "title": "界面风格",
+      "light": "浅色",
+      "dark": "深色"
+    },
+    "language": {
+      "title": "界面语言",
+      "restart_hint": "切换语言后需重启 Serapi 生效"
+    }
+  },
+  "status": {
+    "connecting": "正在连接 {host}…",
+    "connected": "已连接 {host}",
+    "row_count": "共 {count} 行"
+  },
+  "errors": {
+    "missing_server": "请先填写 memoQ 服务器地址",
+    "load_failed": "加载失败：{reason}",
+    "sidecar_failed": "服务调用失败：{reason}"
+  },
+  "sidecar": {
+    "status": {
+      "ready": "Python 服务已就绪",
+      "offline": "Python 服务未启动"
+    },
+    "error": {
+      "not_started": "Python 服务尚未启动"
+    }
+  },
+  "update": {
+    "available": "发现新版本 {version}",
+    "later": "稍后再说"
+  }
+}

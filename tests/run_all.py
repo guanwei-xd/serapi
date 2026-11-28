@@ -28,6 +28,7 @@ FAST_PY = {
     "test_editor_backend.py",
     "test_editor_session.py",
     "test_hit_coordinator.py",
+    "test_i18n.py",
     "test_incremental_sync.py",
     "test_overlay_coordinator.py",
     "test_tag_display.py",

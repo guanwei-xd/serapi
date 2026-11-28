@@ -1,0 +1,21 @@
+{
+  "workspace": {
+    "welcome": {
+      "title": "欢迎使用 Serapi",
+      "subtitle": "连接 memoQ 后开始翻译",
+      "open_engine": "打开引擎页"
+    },
+    "settings": {
+      "title": "设置",
+      "language": "界面语言",
+      "theme": "界面主题"
+    }
+  },
+  "errors": {
+    "engine_load_failed": "引擎页加载失败：{reason}"
+  },
+  "connection": {
+    "connected": "已连接 {host}",
+    "sidecar_offline": "Python 服务未启动"
+  }
+}

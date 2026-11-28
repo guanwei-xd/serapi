@@ -14,6 +14,7 @@ const {
   isExecutablePath,
 } = require('./platform-paths');
 const ENGINE_API = require('./engine-api-allowlist.json').methods;
+const { buildPayload } = require('./i18n');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -100,6 +101,22 @@ const ENGINE_FIXTURE_API_MODE = process.env.SERAPI_ENGINE_FIXTURE_API === '1';
 const ENGINE_SHOW_ON_START = process.env.SERAPI_ENGINE_SHOW === '1';
 const ENGINE_API_ALLOWED = new Set(ENGINE_API);
 
+let i18nCache = new Map();
+function getI18nPayload(namespace) {
+  if (!i18nCache.has(namespace)) {
+    try {
+      i18nCache.set(namespace, buildPayload(namespace));
+    } catch (err) {
+      console.error('[serapi] i18n load failed:', err && err.message);
+      i18nCache.set(namespace, {
+        source: 'zh-CN', fallback: 'zh-CN', locale: 'zh-CN',
+        namespace, messages: {},
+      });
+    }
+  }
+  return i18nCache.get(namespace);
+}
+
 function viewBounds() {
   const [width, height] = win.getContentSize();
   return { x: 0, y: 0, width, height };
@@ -182,7 +199,7 @@ async function injectBridge() {
   if (!shouldInject(url)) return;
   engineInjected = true;
   try {
-    if (!bridgeBundle) bridgeBundle = buildBundle(APP_DIR);
+    if (!bridgeBundle) bridgeBundle = buildBundle(APP_DIR, getI18nPayload('inject'));
     await engine.webContents.executeJavaScript(bridgeBundle, true);
     console.log('[serapi] engine bridge injected');
     const smokeApi = process.env.SERAPI_ENGINE_INVOKE;
@@ -522,6 +539,9 @@ ipcMain.handle('engine:api', async (_event, name, args) => {
   return result;
 });
 ipcMain.handle('engine:lint', (_event, payload) => invokeEngineLint(payload));
+ipcMain.on('i18n:catalog', (event) => {
+  event.returnValue = getI18nPayload('electron');
+});
 ipcMain.handle('sidecar:call', async (_event, method, params) => {
   const name = String(method || '');
   if (!sidecar) return { ok: false, error: 'sidecar-not-started' };
