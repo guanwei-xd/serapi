@@ -43,4 +43,9 @@ assert.match(main, /getI18nPayload\('electron'\)|buildPayload\('electron'\)/,
   'main serves the electron catalog');
 assert.match(inject, /__SERAPI_I18N/, 'injected pages receive a catalog');
 
+const preloadSource = fs.readFileSync(path.join(root, 'preload.js'), 'utf8');
+assert.match(preloadSource, /serapiI18n[\s\S]*error: \(input\)/,
+  'preload exposes the sidecar error mapping');
+assert.match(main, /error-codes/, 'main normalizes sidecar errors through the shared mapping');
+
 console.log('I18N_CONTRACT: PASS');

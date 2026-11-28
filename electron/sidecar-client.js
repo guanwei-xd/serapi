@@ -1,6 +1,16 @@
 // Newline-delimited JSON-RPC client for the Python sidecar.
 const { spawn } = require('node:child_process');
 
+// Keep the structured {code, params, detail} payload: the workspace maps codes to
+// electron.error.<code>. A bare string stays readable as the Error message.
+function sidecarFailure(message) {
+  const payload = message && message.error !== undefined ? message.error : 'sidecar-error';
+  const code = payload && typeof payload === 'object' ? (payload.code || payload.error) : payload;
+  const err = new Error(String(code || 'sidecar-error'));
+  err.sidecar = payload;
+  return err;
+}
+
 class SidecarClient {
   constructor({ python, script, args, cwd, onLog }) {
     this.python = python;
@@ -51,7 +61,7 @@ class SidecarClient {
       if (!entry) continue;
       this.pending.delete(message.id);
       if (message.ok) entry.resolve(message.result);
-      else entry.reject(new Error(message.error || 'sidecar-error'));
+      else entry.reject(sidecarFailure(message));
     }
   }
 

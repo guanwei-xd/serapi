@@ -3,6 +3,7 @@
 // them through preload, so no second copy of the copy lives in electron/.
 const fs = require('node:fs');
 const path = require('node:path');
+const { normalize: normalizeError, keyFor: errorKey, GENERIC_KEY } = require('./error-codes');
 
 const SOURCE_DEFAULT = 'zh-CN';
 
@@ -85,4 +86,13 @@ function translate(payload, key, params) {
   return '';
 }
 
-module.exports = { buildPayload, formatText, translate, resolveRoot };
+// Sidecar failure → user-facing text: `electron.error.<code>`, generic + code otherwise.
+function translateError(payload, input) {
+  const info = normalizeError(input);
+  const own = info.code ? translate(payload, errorKey(info.code), info.params) : '';
+  if (own) return own;
+  const generic = translate(payload, GENERIC_KEY, { code: info.code || 'unknown' });
+  return generic || info.code;
+}
+
+module.exports = { buildPayload, formatText, translate, translateError, resolveRoot };

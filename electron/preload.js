@@ -25,6 +25,39 @@ function translate(payload, key, params) {
   return '';
 }
 
+// Sidecar error codes → `electron.error.<code>`, generic fallback. This mirrors
+// electron/error-codes.js: a sandboxed preload cannot require local modules.
+const ERROR_KEY_PREFIX = 'error.';
+const ERROR_GENERIC_KEY = ERROR_KEY_PREFIX + 'generic';
+const ERROR_CODE_RE = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/;
+
+function errorCode(value) {
+  const code = String(value == null ? '' : value).trim().toLowerCase();
+  return code && code.length <= 64 && ERROR_CODE_RE.test(code) ? code : '';
+}
+
+function normalizeError(input) {
+  if (typeof input === 'string') return { code: errorCode(input), params: {} };
+  if (!input || typeof input !== 'object') return { code: '', params: {} };
+  const source = input.sidecar && typeof input.sidecar === 'object' ? input.sidecar : input;
+  const nested = source.error && typeof source.error === 'object' && !Array.isArray(source.error)
+    ? source.error
+    : null;
+  const code = errorCode(nested
+    ? (nested.code || nested.error)
+    : (source.code || source.error || source.message));
+  const params = (nested ? nested.params : source.params) || {};
+  return { code, params: typeof params === 'object' ? params : {} };
+}
+
+function translateError(input) {
+  const info = normalizeError(input);
+  const own = info.code ? translate(i18nPayload, ERROR_KEY_PREFIX + info.code, info.params) : '';
+  if (own) return own;
+  const generic = translate(i18nPayload, ERROR_GENERIC_KEY, { code: info.code || 'unknown' });
+  return generic || info.code;
+}
+
 function loadCatalog() {
   try {
     const payload = ipcRenderer.sendSync('i18n:catalog');
@@ -59,4 +92,5 @@ contextBridge.exposeInMainWorld('serapiI18n', {
   locale: i18nPayload ? i18nPayload.locale : 'zh-CN',
   messages: i18nPayload && i18nPayload.messages ? i18nPayload.messages : {},
   t: (key, params) => translate(i18nPayload, key, params),
+  error: (input) => translateError(input),
 });

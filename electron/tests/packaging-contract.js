@@ -23,7 +23,7 @@ assert.ok(fs.existsSync(launcher), 'macOS launcher exists');
 assert.ok(fs.statSync(launcher).mode & 0o111, 'macOS launcher is executable');
 
 const files = build.files || [];
-for (const required of ['main.js', 'platform-paths.js', 'preload.js', 'i18n.js', 'engine-preload.js', 'workspace/**', 'engine/**', 'assets/**']) {
+for (const required of ['main.js', 'platform-paths.js', 'preload.js', 'engine-preload.js', 'i18n.js', 'error-codes.js', 'workspace/**', 'engine/**', 'assets/**']) {
   assert.ok(files.includes(required), `packaged files must include ${required}`);
 }
 const i18nFiles = files.find((item) => item && typeof item === 'object' && item.to === 'i18n');

@@ -15,8 +15,16 @@ const {
 } = require('./platform-paths');
 const ENGINE_API = require('./engine-api-allowlist.json').methods;
 const { buildPayload } = require('./i18n');
+const { normalize: normalizeError } = require('./error-codes');
 const path = require('node:path');
 const fs = require('node:fs');
+
+// Renderer-visible sidecar failures carry {code, params, detail} so the workspace
+// can map them to electron.error.<code> and fall back to the generic entry.
+function errorPayload(input) {
+  const info = normalizeError(input);
+  return { code: info.code || 'sidecar-error', params: info.params, detail: info.detail };
+}
 
 // Keep the Chromium profile in the platform's user-data area. Windows uses
 // LocalAppData; macOS/Linux use Electron's normal per-user application-data path.
@@ -544,14 +552,14 @@ ipcMain.on('i18n:catalog', (event) => {
 });
 ipcMain.handle('sidecar:call', async (_event, method, params) => {
   const name = String(method || '');
-  if (!sidecar) return { ok: false, error: 'sidecar-not-started' };
+  if (!sidecar) return { ok: false, error: errorPayload('sidecar-not-started') };
   try {
     const result = await sidecar.call(name, params || {});
     if (process.env.SERAPI_DEBUG === '1') console.log('[serapi] sidecar call', name, result && result.ok === false ? 'fail' : 'ok');
     return { ok: true, result };
   } catch (err) {
     if (process.env.SERAPI_DEBUG === '1') console.log('[serapi] sidecar call', name, 'error', String(err.message || err));
-    return { ok: false, error: String(err.message || err) };
+    return { ok: false, error: errorPayload(err) };
   }
 });
 ipcMain.handle('host:info', () => ({

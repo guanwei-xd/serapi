@@ -14,6 +14,47 @@
   "errors": {
     "engine_load_failed": "引擎页加载失败：{reason}"
   },
+  "error": {
+    "generic": "操作失败（{code}）。请重试；若持续失败，请查看 Serapi 日志。",
+    "sidecar-not-started": "Python 服务尚未就绪，请稍后再试。",
+    "sidecar-timeout": "Python 服务响应超时，请重试。",
+    "sidecar-exited": "Python 服务已退出，Serapi 会尝试重新启动。",
+    "invalid-url": "服务器地址格式不正确。",
+    "http-only": "只支持 http(s) 地址。",
+    "credentials-in-url": "地址里不要包含用户名或密码。",
+    "invalid-server-url": "memoQ 服务器地址无效。",
+    "save-failed": "配置保存失败，请检查 Serapi 数据目录的写入权限。",
+    "engine-not-ready": "memoQ 引擎页尚未就绪，请稍后再试。",
+    "no-rows": "当前视图没有可用的行数据。",
+    "read-segment-failed": "读取该段失败，请重试。",
+    "no-tokens": "该段没有可写回的文本。",
+    "hits-not-ready": "翻译记忆库检索尚未完成，请稍后再试。",
+    "auth": {
+      "expired": "登录已过期，请在 memoQ 中重新登录。",
+      "required": "需要先登录 memoQ 才能继续。"
+    },
+    "net": {
+      "timeout": "网络超时，请检查网络后重试。",
+      "unreachable": "连不上 memoQ 服务器，请检查网络或服务器地址。"
+    },
+    "api": {
+      "shape": "memoQ 返回的数据格式不符合预期。"
+    },
+    "write": {
+      "conflict": "该段已被他人修改，请重新读取后再写回。",
+      "readonly": "当前文档是只读的，不能写回。"
+    },
+    "limit": {
+      "length": "内容超出允许长度，请精简后重试。"
+    },
+    "config": {
+      "invalid": "配置文件内容无效，已忽略。"
+    },
+    "sidecar": {
+      "unavailable": "Python 服务不可用，请重启 Serapi。"
+    },
+    "unknown": "未知错误，请重试；若持续失败请查看 Serapi 日志。"
+  },
   "connection": {
     "connected": "已连接 {host}",
     "sidecar_offline": "Python 服务未启动"

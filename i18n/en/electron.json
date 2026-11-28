@@ -14,6 +14,47 @@
   "errors": {
     "engine_load_failed": "Engine page failed to load: {reason}"
   },
+  "error": {
+    "generic": "Something went wrong ({code}). Try again; if it keeps happening, check the Serapi logs.",
+    "sidecar-not-started": "The Python service is not ready yet. Try again in a moment.",
+    "sidecar-timeout": "The Python service did not respond in time. Try again.",
+    "sidecar-exited": "The Python service exited. Serapi will try to restart it.",
+    "invalid-url": "That server address is not valid.",
+    "http-only": "Only http(s) addresses are supported.",
+    "credentials-in-url": "Remove the user name and password from the address.",
+    "invalid-server-url": "The memoQ server address is not valid.",
+    "save-failed": "Settings could not be saved. Check that Serapi can write to its data folder.",
+    "engine-not-ready": "The memoQ engine page is not ready yet. Try again in a moment.",
+    "no-rows": "There is no row data in the current view.",
+    "read-segment-failed": "This segment could not be read. Try again.",
+    "no-tokens": "This segment has no text to write back.",
+    "hits-not-ready": "Translation memory search has not finished. Try again in a moment.",
+    "auth": {
+      "expired": "Your session has expired. Sign in to memoQ again.",
+      "required": "Sign in to memoQ to continue."
+    },
+    "net": {
+      "timeout": "The network timed out. Check your connection and try again.",
+      "unreachable": "Cannot reach the memoQ server. Check the network and the server address."
+    },
+    "api": {
+      "shape": "memoQ returned data in an unexpected format."
+    },
+    "write": {
+      "conflict": "Someone else changed this segment. Reload it before writing back.",
+      "readonly": "This document is read-only, so it cannot be written back."
+    },
+    "limit": {
+      "length": "The text is too long. Shorten it and try again."
+    },
+    "config": {
+      "invalid": "The settings file is not valid and was ignored."
+    },
+    "sidecar": {
+      "unavailable": "The Python service is unavailable. Restart Serapi."
+    },
+    "unknown": "Unknown error. Try again; if it keeps happening, check the Serapi logs."
+  },
   "connection": {
     "connected": "Connected to {host}",
     "sidecar_offline": "Python service is offline"

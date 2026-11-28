@@ -376,12 +376,13 @@ async function saveCurrentSegment(confirm) {
     });
     const decision = decisionReply && decisionReply.ok ? decisionReply.result : null;
     if (!decision || !decision.ok || !decision.allowed) {
-      toast((decision && (decision.reason || decision.error)) || "写入被策略阻止");
+      toast((decision && (decision.reason || toastError(decision.error))) || "写入被策略阻止");
       return;
     }
     const write = await host.invokeEngineApi("writeSegment", [tokens, seg.key]);
     if (!write || !write.ok || !write.value || !write.value.ok) {
-      toast("写回失败：" + ((write && (write.value && write.value.err || write.error)) || "unknown"));
+      const failure = write && (write.value && write.value.err || write.error);
+      toast("写回失败：" + toastError(failure));
       return;
     }
     if (confirm) {
@@ -403,7 +404,7 @@ async function saveCurrentSegment(confirm) {
       : `第 ${seg.no} 段 · 已保存`;
     toast(confirm ? "已确认当前段" : "已保存当前段");
   } catch (err) {
-    toast("写入失败：" + String(err && err.message || err));
+    toast("写入失败：" + toastError(err));
   }
 }
 
@@ -549,6 +550,14 @@ $$("[data-action]").forEach((el) => el.addEventListener("click", () => {
 }));
 $("#openDict").addEventListener("click", () => toast("打开完整词典浮层 · 原型入口"));
 $("#commandBtn").addEventListener("click", () => toast("命令面板 · 原型入口"));
+
+// Sidecar failures reach the toast as a code; show the localized text (electron.error.<code>).
+function toastError(input) {
+  const i18n = window.serapiI18n;
+  if (i18n && typeof i18n.error === "function") return i18n.error(input);
+  const raw = input && typeof input === "object" ? (input.code || input.error || input.message) : input;
+  return String(raw || "");
+}
 
 function toast(text) {
   const el = $("#toast"); el.textContent = text; el.classList.add("show");
@@ -750,7 +759,7 @@ async function initWelcome() {
       }
       const loaded = await host.loadEngine(raw);
       if (!loaded || !loaded.ok) {
-        error.textContent = "无法打开 memoQ： " + ((loaded && loaded.error) || "unknown");
+        error.textContent = "无法打开 memoQ： " + toastError(loaded && loaded.error);
         return;
       }
       el.hidden = true;
